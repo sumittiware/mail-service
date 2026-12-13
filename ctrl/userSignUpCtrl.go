@@ -1,9 +1,12 @@
 package ctrl
 
 import (
+	"fmt"
 	"context"
+	"net/mail"
 	"log"
 	"mail-service/config"
+	"strings"
 	data "mail-service/models"
 
 	"github.com/lengzuo/supa/dto"
@@ -43,6 +46,22 @@ func (f *UserSignUpFlow) Run() UserSignUpResponseBody {
 
 func (f *UserSignUpFlow) validate() error {
 	// TODO : validate the request body
+	email := strings.TrimSpace(f.RequestBody.Email)
+	if email == "" {
+		return fmt.Errorf("email is required")
+	}
+	if _, err := mail.ParseAddress(email); err != nil {
+		return fmt.Errorf("invalid email address")
+	}
+	if len(f.RequestBody.Password) < 8 {
+		return fmt.Errorf("password is too short; minimum length is 8 characters")
+	}
+	if strings.TrimSpace(f.RequestBody.FirstName) == "" {
+		return fmt.Errorf("first name is required")
+	}
+	if strings.TrimSpace(f.RequestBody.LastName) == "" {
+		return fmt.Errorf("last name is required")
+	}
 	return nil
 }
 
